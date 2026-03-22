@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>l...l</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    overflow: hidden;
+    background: #000;
+    font-family: "Georgia", serif;
+    color: #fff;
+  }
+
+  #background {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -1;
+  }
+
+  .text {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    font-size: 8vw;
+    letter-spacing: 1px;
+    filter: blur(1.2px);
+    transition: opacity 2.8s ease, filter 2.8s ease;
+    white-space: nowrap;
+    max-width: 90%;
+    text-align: center;
+    word-wrap: break-word;
+  }
+
+  .show {
+    opacity: 1;
+    filter: blur(0.2px);
+  }
+
+  #panel {
+    position: fixed;
+    bottom: 15px;
+    left: 15px;
+    width: 90%;
+    max-width: 360px;
+    background: rgba(30, 30, 30, 0.95);
+    color: #fff;
+    padding: 16px;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+    font-size: 14px;
+    display: none;
+    z-index: 1000;
+    backdrop-filter: blur(6px);
+  }
+
+  #panel label {
+    display: block;
+    margin-bottom: 4px;
+    font-weight: 600;
+    color: #f0f0f0;
+  }
+
+  #panel input,
+  #panel textarea,
+  #panel select {
+    width: 100%;
+    margin-bottom: 12px;
+    border-radius: 6px;
+    border: 1px solid #555;
+    padding: 8px;
+    font-size: 14px;
+    background: rgba(50, 50, 50, 0.85);
+    color: #fff;
+    transition: all 0.2s ease-in-out;
+    box-sizing: border-box;
+  }
+
+  #panel input:focus,
+  #panel textarea:focus,
+  #panel select:focus {
+    outline: none;
+    border-color: #ffa500;
+    box-shadow: 0 0 8px rgba(255, 165, 0, 0.6);
+  }
+
+  .button-row {
+    display: flex;
+    gap: 10px;
+  }
+
+  .button-row button {
+    flex: 1;
+  }
+
+  #panel button {
+    width: 100%;
+    padding: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+  }
+
+  #applyBtn {
+    background: linear-gradient(135deg, #ffa500, #ff7f50);
+  }
+
+  #resetBtn {
+    background: linear-gradient(135deg, #6b7280, #374151);
+  }
+
+  #panel button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 165, 0, 0.35);
+  }
+
+  #toggleBtn {
+    position: fixed;
+    top: 15px;
+    right: 15px;
+    z-index: 1001;
+    background: rgba(50, 50, 50, 0.8);
+    color: #fff;
+    border: none;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+    transition: all 0.2s ease-in-out;
+  }
+
+  #toggleBtn:hover {
+    background: rgba(70, 70, 70, 0.95);
+    transform: translateY(-1px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.6);
+  }
+
+  @media (max-width: 480px) {
+    #panel {
+      max-width: 95%;
+      padding: 12px;
+    }
+
+    #panel input,
+    #panel textarea,
+    #panel select,
+    #panel button {
+      font-size: 13px;
+      padding: 7px;
+    }
+
+    #toggleBtn {
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<video id="background" autoplay muted loop playsinline></video>
+<audio id="bgMusic" loop></audio>
+<div id="text" class="text"></div>
+
+<button id="toggleBtn">⚙️ Panel</button>
+
+<div id="panel">
+  <label>Background Video/Image URL</label>
+  <input type="text" id="bgUrl" placeholder="Paste URL here">
+
+  <label>Or choose a solid background color</label>
+  <input type="color" id="bgColor" value="#000000">
+
+  <label>Text Color</label>
+  <input type="color" id="textColor" value="#ffffff">
+
+  <label>Font (Police)</label>
+  <select id="fontFamily">
+    <option value="Georgia, serif" selected>Georgia</option>
+    <option value="Arial, sans-serif">Arial</option>
+    <option value="'Courier New', monospace">Courier New</option>
+    <option value="'Times New Roman', serif">Times New Roman</option>
+    <option value="Verdana, sans-serif">Verdana</option>
+    <option value="Helvetica, sans-serif">Helvetica</option>
+    <option value="Tahoma, sans-serif">Tahoma</option>
+    <option value="'Trebuchet MS', sans-serif">Trebuchet MS</option>
+    <option value="'Arial Black', sans-serif">Arial Black</option>
+    <option value="Impact, sans-serif">Impact</option>
+    <option value="'Comic Sans MS', cursive">Comic Sans MS</option>
+    <option value="Garamond, serif">Garamond</option>
+    <option value="Palatino, serif">Palatino</option>
+    <option value="'Lucida Console', monospace">Lucida Console</option>
+    <option value="'Lucida Sans Unicode', sans-serif">Lucida Sans Unicode</option>
+    <option value="'Brush Script MT', cursive">Brush Script MT</option>
+    <option value="Candara, sans-serif">Candara</option>
+    <option value="'Segoe UI', sans-serif">Segoe UI</option>
+    <option value="Calibri, sans-serif">Calibri</option>
+    <option value="'Franklin Gothic Medium', sans-serif">Franklin Gothic Medium</option>
+    <option value="Optima, sans-serif">Optima</option>
+  </select>
+
+  <label>Drift Ratio (0-100)</label>
+  <input type="number" id="driftInput" min="0" max="100" value="50">
+
+  <label>Text Slides</label>
+  <textarea id="textInput" rows="6" placeholder="Use /.../ for multi-word slides, -...- for single-word slides"></textarea>
+
+  <label>Background Music URL</label>
+  <input type="text" id="musicUrl" placeholder="Paste music URL here">
+
+  <label>Volume (0-100)</label>
+  <input type="number" id="musicVolume" min="0" max="100" value="50">
+
+  <div class="button-row">
+    <button id="applyBtn">Apply</button>
+    <button id="resetBtn" type="button">Reset</button>
+  </div>
+</div>
+
+<script>
+const DEFAULTS = {
+  bgUrl: "",
+  bgColor: "#000000",
+  textColor: "#ffffff",
+  fontFamily: "Georgia, serif",
+  drift: 50,
+  textSlides: "",
+  musicUrl: "",
+  musicVolume: 50
+};
+
+let DRIFT = DEFAULTS.drift;
+let slides = [];
+let slideIndex = 0;
+let slideTimer = null;
+let slideRunId = 0;
+
+const text = document.getElementById("text");
+const background = document.getElementById("background");
+const bgMusic = document.getElementById("bgMusic");
+const panel = document.getElementById("panel");
+const driftInput = document.getElementById("driftInput");
+const textInput = document.getElementById("textInput");
+const bgUrlInput = document.getElementById("bgUrl");
+const bgColorInput = document.getElementById("bgColor");
+const textColorInput = document.getElementById("textColor");
+const fontFamilyInput = document.getElementById("fontFamily");
+const musicUrlInput = document.getElementById("musicUrl");
+const musicVolumeInput = document.getElementById("musicVolume");
+const applyBtn = document.getElementById("applyBtn");
+const resetBtn = document.getElementById("resetBtn");
+const toggleBtn = document.getElementById("toggleBtn");
+
+let targetX = 0;
+let targetY = 0;
+let currentX = 0;
+let currentY = 0;
+const MAX = { rangeX: 45, rangeY: 25 };
+
+function random(min, max) {
+  return Math.random() * (max - min) + min;
+}
+
+function scale(value) {
+  const t = DRIFT / 100;
+  return value * t * t * (3 - 2 * t);
+}
+
+function startDrift() {
+  function animate() {
+    if (Math.random() < 0.05) {
+      targetX = random(-scale(MAX.rangeX), scale(MAX.rangeX));
+      targetY = random(-scale(MAX.rangeY), scale(MAX.rangeY));
+    }
+    currentX += (targetX - currentX) * 0.08;
+    currentY += (targetY - currentY) * 0.08;
+    text.style.transform = `translate(calc(-50% + ${currentX}px), calc(-50% + ${currentY}px))`;
+    requestAnimationFrame(animate);
+  }
+  animate();
+}
+
+function parseSlides(input) {
+  const result = [];
+  const multiWordMatches = input.match(/\/\s*\.{0,3}\s*(.*?)\s*\.{0,3}\s*\//g) || [];
+  multiWordMatches.forEach(m => {
+    result.push(m.replace(/^\/\s*\.{0,3}/, "").replace(/\s*\.{0,3}\/$/, "").trim());
+  });
+  const singleWordMatches = input.match(/-\s*\.{0,3}\s*(.*?)\s*\.{0,3}\s*-/g) || [];
+  singleWordMatches.forEach(s => {
+    result.push(s.replace(/^-+\s*\.{0,3}/, "").replace(/\s*\.{0,3}-+$/, "").trim());
+  });
+  return result.filter(Boolean);
+}
+
+function showNextSlide(runId) {
+  if (runId !== slideRunId || slides.length === 0) return;
+
+  text.classList.remove("show");
+
+  setTimeout(() => {
+    if (runId !== slideRunId) return;
+
+    text.textContent = slides[slideIndex];
+    text.classList.add("show");
+    slideIndex = (slideIndex + 1) % slides.length;
+
+    slideTimer = setTimeout(() => showNextSlide(runId), 2800 + Math.random() * 1500);
+  }, 500);
+}
+
+function applySettings() {
+  if (slideTimer) clearTimeout(slideTimer);
+  slideRunId += 1;
+
+  const bgUrl = bgUrlInput.value.trim();
+  const bgColor = bgColorInput.value.trim();
+
+  if (bgUrl) {
+    if (/\.(mp4|webm|ogg)$/i.test(bgUrl)) {
+      background.src = bgUrl;
+      background.style.display = "block";
+      document.body.style.backgroundImage = "none";
+    } else {
+      background.pause();
+      background.removeAttribute("src");
+      background.load();
+      background.style.display = "none";
+      document.body.style.backgroundImage = `url('${bgUrl}')`;
+      document.body.style.backgroundSize = "cover";
+      document.body.style.backgroundPosition = "center";
+    }
+  } else {
+    background.pause();
+    background.removeAttribute("src");
+    background.load();
+    background.style.display = "none";
+    document.body.style.backgroundColor = bgColor || DEFAULTS.bgColor;
+    document.body.style.backgroundImage = "none";
+  }
+
+  const driftVal = parseInt(driftInput.value, 10);
+  if (!Number.isNaN(driftVal)) {
+    DRIFT = Math.max(0, Math.min(100, driftVal));
+  }
+
+  text.style.color = textColorInput.value;
+  text.style.fontFamily = fontFamilyInput.value;
+
+  const input = textInput.value.trim();
+  slides = input ? parseSlides(input) : [];
+  slideIndex = 0;
+  text.textContent = "";
+  text.classList.remove("show");
+
+  const musicUrl = musicUrlInput.value.trim();
+  if (musicUrl) {
+    bgMusic.src = musicUrl;
+    let vol = parseInt(musicVolumeInput.value, 10);
+    if (Number.isNaN(vol)) vol = DEFAULTS.musicVolume;
+    bgMusic.volume = Math.max(0, Math.min(1, vol / 100));
+    bgMusic.play().catch(() => {});
+  } else {
+    bgMusic.pause();
+    bgMusic.removeAttribute("src");
+    bgMusic.load();
+  }
+
+  if (slides.length > 0) {
+    showNextSlide(slideRunId);
+  }
+}
+
+function resetAll() {
+  bgUrlInput.value = DEFAULTS.bgUrl;
+  bgColorInput.value = DEFAULTS.bgColor;
+  textColorInput.value = DEFAULTS.textColor;
+  fontFamilyInput.value = DEFAULTS.fontFamily;
+  driftInput.value = DEFAULTS.drift;
+  textInput.value = DEFAULTS.textSlides;
+  musicUrlInput.value = DEFAULTS.musicUrl;
+  musicVolumeInput.value = DEFAULTS.musicVolume;
+
+  currentX = 0;
+  currentY = 0;
+  targetX = 0;
+  targetY = 0;
+
+  applySettings();
+}
+
+applyBtn.addEventListener("click", applySettings);
+resetBtn.addEventListener("click", resetAll);
+
+toggleBtn.addEventListener("click", () => {
+  panel.style.display = panel.style.display === "block" ? "none" : "block";
+});
+
+startDrift();
+applySettings();
+</script>
+</body>
+</html>
